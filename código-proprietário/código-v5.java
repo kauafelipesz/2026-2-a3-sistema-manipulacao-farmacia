@@ -22,7 +22,8 @@ public class Main {
         ArrayList<String> cadastroClienteCpf = new ArrayList<>();
         ArrayList<String> cadastroClienteBairro = new ArrayList<>();
         ArrayList<String> cadastroClienteRua = new ArrayList<>();
-        ArrayList<String> cadastroClienteNumero = new ArrayList<>();
+        ArrayList<String> cadastroClienteNumeroRua = new ArrayList<>();
+        ArrayList<String> cadastroClienteNumeroTel = new ArrayList<>();
 
         // Cadastro dos pedidos para gerar a nota fiscal:
         ArrayList<String> pedidoClienteCpf = new ArrayList<>();
@@ -48,16 +49,13 @@ public class Main {
         int tempIndex;
         int tempPorcentagemLucro;
         int tempProcuraCpf;
-        int tempCadastroUsuario = 0;
-        int tempcadastroClienteBairro = 0;
-        int tempcadastroClienteRua = 0;
-        int tempcadastroClienteNumero=0;
-        String cpfClinte = "";
-        String numeroRuaCliente = "";
-        String nomeCliente = "";
-        String bairroCliente = "";
-        String ruaCliente = "";
-        String cliente = "";
+        int tempProcuraCpfOk = 0;
+        String tempCadastroClienteCpf = "";
+        String tempCadastroClienteNome = "";
+        String tempcadastroClienteBairro = "";
+        String tempcadastroClienteRua = "";
+        String tempcadastroClienteNumeroRua = "";
+        String tempcadastroClienteNumeroTel = "";
 
         double custoTotal = 0;
         double valorLucro = 0;
@@ -79,21 +77,24 @@ public class Main {
 
         cadastroSubstanciaPorcentagemLucro.addAll(Arrays.asList(200, 200, 200, 200, 200));
 
-        cadastroClienteCpf.addAll(Arrays.asList("12345678911"));
-        cadastroClienteNome.addAll(Arrays.asList("John Rocha"));
-        cadastroClienteBairro.addAll(Arrays.asList("Mata Verde"));
-        cadastroClienteRua.addAll(Arrays.asList("Rua das Flores"));
-        cadastroClienteNumero.addAll(Arrays.asList("234"));
+        cadastroClienteCpf.addAll(Arrays.asList("1", "2", "3", "4", "5", "6", "7"));
+        cadastroClienteNome.addAll(Arrays.asList("André Silva", "Brayan Piero", "Cauã Soares", "John Rocha", "Kauã Felipe", "Lucas de Souza", "Samira Martins"));
+        cadastroClienteBairro.addAll(Arrays.asList("B1" ,"B2" ,"B3" ,"B4" ,"B5" ,"B6" ,"B7"));
+        cadastroClienteRua.addAll(Arrays.asList("R1" ,"R2" ,"R3" ,"R4" ,"R5" ,"R6" ,"R7"));
+        cadastroClienteNumeroRua.addAll(Arrays.asList("N1" ,"N2" ,"N3" ,"N4" ,"N5" ,"N6" ,"N7"));
+        cadastroClienteNumeroTel.addAll(Arrays.asList("T1" ,"T2" ,"T3" ,"T4" ,"T5" ,"T6" ,"T7"));
 
         /*
         --------------------------------------------------
         Calcular preço
         --------------------------------------------------
         */
-        
-        // Quantidade de cápsulas
 
         System.out.println("__________________________________________________");
+        System.out.println("---~> Cotar medicamento: <~---");
+        System.out.println("__________________________________________________");
+        
+        // Quantidade de cápsulas
 
         System.out.println("Digite a quantidade de cápsulas que deseja cotar: ");
         tempQuantidadeCapsulas = sc.nextInt();
@@ -107,10 +108,14 @@ public class Main {
 
             // Listar todas as substâncias cadastradas
 
+            System.out.println("Substâncias Cadastradas:");
+            System.out.println("");
+
             tempListar = 1;
             for (String i : cadastroSubstanciaNome) {
                 System.out.println("[" + tempListar + "] " + i);
                 tempListar++;
+                System.out.println("");
             }
 
             System.out.println("Escolha a Substância: ");
@@ -153,21 +158,14 @@ public class Main {
             quantidadeTotalMcg = dosagemMcg * tempQuantidadeCapsulas;
             estoqueMcg = quantidadeEstoque * 1000000;
 
-            // Calcular preço - Testar se tem quantidade o suficiente
-
-            if (quantidadeTotalMcg > estoqueMcg) {
-                System.out.println("Estoque insuficiente para essa substância!");
-            } else {
-
-                // Calcular preço - Calcular preço e salvar
+            // Calcular preço - Calcular preço e salvar
                 
-                custoSubstancia = quantidadeTotalMcg * precoMinimo;
+            custoSubstancia = quantidadeTotalMcg * precoMinimo;
 
-                custoTotal += custoSubstancia;
-                lucroSubstancia = custoSubstancia * tempPorcentagemLucro / 100.0;
+            custoTotal += custoSubstancia;
+            lucroSubstancia = custoSubstancia * tempPorcentagemLucro / 100.0;
 
-                valorLucro += lucroSubstancia;
-            }
+            valorLucro += lucroSubstancia;
 
             // Perguntar se o usuário deseja adicionar outra substância
 
@@ -177,7 +175,20 @@ public class Main {
             System.out.println("[1] Sim");
             System.out.println("[2] Não");
             tempAdicionarSubstancia = sc.nextInt();
+
         } while (tempAdicionarSubstancia == 1);
+
+        valorFinal = custoTotal + valorLucro;
+
+        System.out.println("");
+        System.out.println("____________________$$$$$$$$$$____________________");
+
+        System.out.println("Valor de custo das substâncias: R$ " + custoTotal);
+        System.out.println("Valor de lucro sobre as substâncias: R$ " + valorLucro);
+        System.out.println("Valor final do pedido: R$ " + valorFinal);
+
+        System.out.println("____________________$$$$$$$$$$____________________");
+        System.out.println("");
 
         /*
         --------------------------------------------------
@@ -187,64 +198,84 @@ public class Main {
 
         // Perguntar se o usuário deseja procurar um cliente no banco de dados
 
-        System.out.println("__________________________________________________");
-
         System.out.println("Deseja procurar o CPF no banco de dados?");
         System.out.println("[1] Sim");
         System.out.println("[2] Não");
         tempProcuraCpf = sc.nextInt();
 
-        if (tempProcuraCpf == 1) {
-            // Procurar cpf no banco de dados
+        do{
+            if (tempProcuraCpf == 1) {
+                // Procurar cpf no banco de dados
+                System.out.println("__________________________________________________");
+                System.out.println("Clientes Cadastrados:");
+                System.out.println("");
 
-            System.out.println("---~> Digite o CPF do cliente: <~---");
-            cpfClinte = sc.next();
-
-            for (String cpf : cadastroClienteCpf)
-
-                if (cpf.equals(cpfClinte)) {
-
-                    System.out.println("CPF encontrado!");
-
-                    System.out.println("Nome:" + cadastroClienteNome);
-                    System.out.println("Bairro:" + cadastroClienteBairro);
-                    System.out.println("Nome da rua:" + cadastroClienteRua);
-                    System.out.println("Número da rua" + cadastroClienteNumero);
-
-                } else {
-                    System.out.println("CPF não encontrado!");
+                for (int i = 0 ; i < cadastroClienteCpf.size() ; i++){
+                    System.out.println("[" + (i + 1) + "] " + "Nome:" + cadastroClienteNome.get(i));
+                    System.out.println("    CPF:" + cadastroClienteCpf.get(i));
+                    System.out.println("");
                 }
-        }
-        else if (tempProcuraCpf == 2) {
-            // Cadastrar cpf no banco de dados
 
-            System.out.println("__________________________________________________");
-            System.out.println("---~> Cadastro do cliente:  <~---");
-            System.out.println("__________________________________________________");
+                System.out.println("---~> Digite o CPF do cliente: <~---");
+                tempCadastroClienteCpf = sc.next();
 
-            System.out.println("Insira o nome do cliente:");
-            cliente = sc.nextLine();
-            cadastroClienteNome.add(cliente);
-            sc.nextLine();
-            System.out.println("Insira o bairro do cliente:");
-            bairroCliente = sc.next();
-            cadastroClienteBairro.add(bairroCliente);
+                for (int i = 0 ; i < cadastroClienteCpf.size() ; i++)
+                    if (cadastroClienteCpf.get(i).equals(tempCadastroClienteCpf)) {
+                        System.out.println("");
+                        System.out.println("********** CPF encontrado! **********");
+                        System.out.println("");
 
-            System.out.println("Insira a rua do cliente:");
-            ruaCliente = sc.next();
-            cadastroClienteRua.add(ruaCliente);
+                        System.out.println("Nome: " + cadastroClienteNome.get(i));
+                        System.out.println("Bairro: " + cadastroClienteBairro.get(i));
+                        System.out.println("Nome da rua: " + cadastroClienteRua.get(i));
+                        System.out.println("Número da casa: " + cadastroClienteNumeroRua.get(i));
 
-            System.out.println("Insira o número do cliente:");
-            numeroRuaCliente = sc.next();
-            cadastroClienteNumero.add(numeroRuaCliente);
+                        tempProcuraCpfOk = 1;
+                    }
 
-            System.out.println("Insira o CPF do cliente:");
-            cpfClinte = sc.next();
-            cadastroClienteCpf.add(cpfClinte);
-        }
+                    if (tempProcuraCpfOk != 1) {
+                        System.out.println("");
+                        System.out.println("********** CPF não encontrado! **********");
+                        System.out.println("");
 
-        valorFinal = custoTotal + valorLucro;
+                        tempProcuraCpf = 2;
+                    }
+            }
+            else if (tempProcuraCpf == 2) {
+                // Cadastrar cpf no banco de dados
 
+                System.out.println("__________________________________________________");
+                System.out.println("---~> Cadastro do cliente: <~---");
+                System.out.println("__________________________________________________");
+
+                sc.nextLine();
+
+                System.out.println("Insira o nome do cliente:");
+                tempCadastroClienteNome = sc.nextLine();
+
+                System.out.println("Insira o bairro do cliente:");
+                tempcadastroClienteBairro = sc.nextLine();
+
+                System.out.println("Insira a rua do cliente:");
+                tempcadastroClienteRua = sc.nextLine();
+
+                System.out.println("Insira o número do cliente:");
+                tempcadastroClienteNumeroRua = sc.nextLine();
+
+                System.out.println("Insira o CPF do cliente:");
+                tempCadastroClienteCpf = sc.nextLine();
+                
+                cadastroClienteNome.add(tempCadastroClienteNome);
+                cadastroClienteBairro.add(tempcadastroClienteBairro);
+                cadastroClienteRua.add(tempcadastroClienteRua);
+                cadastroClienteNumeroRua.add(tempcadastroClienteNumeroRua);
+                cadastroClienteCpf.add(tempCadastroClienteCpf);
+
+                tempProcuraCpfOk = 1;
+            }
+        }while(tempProcuraCpfOk != 1);
+
+/*
         // Print final
 
         System.out.println("__________________________________________________");
@@ -252,12 +283,13 @@ public class Main {
         System.out.println("Custo total: R$ " + custoTotal);
         System.out.println("Lucro total: R$ " + valorLucro);
         System.out.println("Valor final do pedido: R$ " + valorFinal);
-        System.out.println("Nome do cliente: " + cliente );
-        System.out.println("Bairro do cliente: " + bairroCliente );
-        System.out.println("Rua do cliente: " + ruaCliente );
-        System.out.println("Número do cliente: " + numeroRuaCliente );
+        System.out.println("Nome do cliente: " + tempCadastroClienteNome );
+        System.out.println("Bairro do cliente: " + tempcadastroClienteBairro );
+        System.out.println("Rua do cliente: " + tempcadastroClienteRua );
+        System.out.println("Número do cliente: " + tempcadastroClienteNumeroRua );
 
         System.out.println("__________________________________________________");
+*/
 
     }
 }

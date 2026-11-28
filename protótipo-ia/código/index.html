@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmácia de Manipulação - Sistema de Gestão</title>
+    <!-- Estilos CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Ícones via FontAwesome para melhorar a acessibilidade -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- BARRA LATERAL (NAVBAR) BASEADA NO DESIGN DO PDF -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-mortar-pestle"></i>
+                <h2>FARMÁCIA</h2>
+            </div>
+
+            <span class="menu-title">MENU</span>
+            <nav class="nav-menu">
+                <button class="nav-btn active" onclick="navegarPara('sec-calcular')">
+                    <i class="fa-solid fa-calculator"></i> Calcular preço
+                </button>
+                <button class="nav-btn" onclick="navegarPara('sec-clientes')">
+                    <i class="fa-solid fa-users"></i> Clientes
+                </button>
+                <button class="nav-btn" onclick="navegarPara('sec-medicos')">
+                    <i class="fa-solid fa-user-doctor"></i> Médicos
+                </button>
+                <button class="nav-btn" onclick="navegarPara('sec-pedidos')">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Salvar / Ver Pedidos
+                </button>
+            </nav>
+
+            <!-- PERFIL DO USUÁRIO LOGADO -->
+            <div class="user-profile">
+                <div class="avatar">MS</div>
+                <div class="user-info">
+                    <strong>Maria Silva</strong>
+                    <small>Atendente</small>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL (TELAS DINÂMICAS) -->
+        <main class="main-content">
+
+            <!-- MENSAGEM DE ALERTA / ERRO (SUBSTITUI CRASH E ALERTS CHATOS) -->
+            <div id="toast-notification" class="toast hidden"></div>
+
+            <!-- SEÇÃO 1: CÁLCULO DE PREÇO DO MANIPULADO -->
+            <section id="sec-calcular" class="screen active">
+                <header class="section-header">
+                    <span class="subtitle">ATENDIMENTO</span>
+                    <h1>Cálculo de preço</h1>
+                    <p>Monte a fórmula e confira o valor</p>
+                </header>
+
+                <div class="calc-grid">
+                    <!-- PAINEL DE MONTAGEM DA FÓRMULA -->
+                    <div class="card formula-card">
+                        <div class="card-header">
+                            <div>
+                                <span class="badge">FÓRMULA</span>
+                                <h2>Composição</h2>
+                            </div>
+                            <span class="item-count" id="item-count-badge">0 itens</span>
+                        </div>
+
+                        <!-- Lista de substâncias adicionadas dinamicamente -->
+                        <div id="substances-list" class="substances-list">
+                            <!-- Inserido dinamicamente via JS -->
+                        </div>
+
+                        <button type="button" class="btn-secondary" onclick="adicionarLinhaSubstancia()">
+                            <i class="fa-solid fa-plus"></i> Adicionar ativo
+                        </button>
+
+                        <hr class="divider">
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="forma-farmaceutica">Forma farmacêutica</label>
+                                <select id="forma-farmaceutica" class="form-control">
+                                    <option value="Capsulas">Cápsulas</option>
+                                    <option value="Sache">Sachê</option>
+                                    <option value="Creme">Creme Base</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="qtd-capsulas">Quantidade</label>
+                                <div class="number-input">
+                                    <button type="button" onclick="alterarQtd(-10)">-</button>
+                                    <input type="number" id="qtd-capsulas" value="30" min="1" onchange="calcularOrcamento()">
+                                    <button type="button" onclick="alterarQtd(10)">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group margin-top">
+                            <label for="desconto-porcentagem">Desconto (%)</label>
+                            <input type="number" id="desconto-porcentagem" class="form-control" value="0" min="0" max="100" placeholder="Ex: 10" oninput="calcularOrcamento()">
+                        </div>
+                    </div>
+
+                    <!-- RESUMO DO VALOR ESTIMADO -->
+                    <div class="card summary-card">
+                        <div class="icon-circle">
+                            <i class="fa-solid fa-calculator"></i>
+                        </div>
+                        <span class="summary-label">Valor estimado</span>
+                        <div class="total-price" id="resumo-total">R$ 0,00</div>
+
+                        <div class="price-breakdown">
+                            <div class="breakdown-row">
+                                <span id="resumo-qtd-label">0 cápsulas</span>
+                                <span id="resumo-substancias-valor">R$ 0,00</span>
+                            </div>
+                            <div class="breakdown-row">
+                                <span>Manipulação (Mão de Obra)</span>
+                                <span>R$ 14,90</span>
+                            </div>
+                            <div class="breakdown-row discount-row" id="linha-desconto" style="display:none;">
+                                <span>Desconto aplicado</span>
+                                <span id="resumo-desconto-valor">- R$ 0,00</span>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-primary full-width" onclick="prepararSalvarPedido()">
+                            Continuar pedido <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <small class="disclaimer">O valor pode mudar após a conferência.</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 2: CADASTRO DE CLIENTES -->
+            <section id="sec-clientes" class="screen">
+                <header class="section-header">
+                    <span class="subtitle">ATENDIMENTO</span>
+                    <h1>Novo cliente</h1>
+                    <p>Preencha apenas os dados essenciais.</p>
+                </header>
+
+                <div class="card form-card">
+                    <form id="form-cliente" onsubmit="salvarCliente(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cli-cpf">CPF *</label>
+                                <input type="text" id="cli-cpf" class="form-control" placeholder="000.000.000-00" required>
+                            </div>
+                            <div class="form-group span-2">
+                                <label for="cli-nome">Nome do cliente *</label>
+                                <input type="text" id="cli-nome" class="form-control" placeholder="Nome completo" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cli-cep">CEP</label>
+                                <input type="text" id="cli-cep" class="form-control" placeholder="00000-000">
+                            </div>
+                            <div class="form-group">
+                                <label for="cli-bairro">Bairro</label>
+                                <input type="text" id="cli-bairro" class="form-control" placeholder="Bairro">
+                            </div>
+                            <div class="form-group">
+                                <label for="cli-rua">Rua</label>
+                                <input type="text" id="cli-rua" class="form-control" placeholder="Nome da rua">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cli-cidade">Cidade</label>
+                                <input type="text" id="cli-cidade" class="form-control" placeholder="Cidade">
+                            </div>
+                            <div class="form-group">
+                                <label for="cli-numero">Número da casa</label>
+                                <input type="text" id="cli-numero" class="form-control" placeholder="Nº">
+                            </div>
+                            <div class="form-group">
+                                <label for="cli-celular">Celular *</label>
+                                <input type="text" id="cli-celular" class="form-control" placeholder="(00)00000-0000" required>
+                            </div>
+                        </div>
+
+                        <small class="required-note">* Campos obrigatórios</small>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fa-solid fa-check"></i> Salvar cliente
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 3: CADASTRO DE MÉDICOS -->
+            <section id="sec-medicos" class="screen">
+                <header class="section-header">
+                    <span class="subtitle">ATENDIMENTO</span>
+                    <h1>Novo médico</h1>
+                    <p>Cadastre o prescritor de fórmula</p>
+                </header>
+
+                <div class="card form-card">
+                    <form id="form-medico" onsubmit="salvarMedico(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="med-crm">CRM *</label>
+                                <input type="text" id="med-crm" class="form-control" placeholder="000000" required>
+                            </div>
+                            <div class="form-group span-2">
+                                <label for="med-nome">Nome do médico *</label>
+                                <input type="text" id="med-nome" class="form-control" placeholder="Nome completo" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="med-uf">Estado emissor (UF) *</label>
+                                <select id="med-uf" class="form-control" required>
+                                    <option value="">Selecione</option>
+                                    <option value="MG">MG</option>
+                                    <option value="SP">SP</option>
+                                    <option value="RJ">RJ</option>
+                                    <option value="PR">PR</option>
+                                    <option value="RS">RS</option>
+                                    <option value="BA">BA</option>
+                                    <!-- Outras UFs podem ser adicionadas facilmente -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <small class="required-note">* Campos obrigatórios</small>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fa-solid fa-check"></i> Salvar médico
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 4: SALVAR E CONSULTAR PEDIDOS -->
+            <section id="sec-pedidos" class="screen">
+                <header class="section-header">
+                    <span class="subtitle">ATENDIMENTO</span>
+                    <h1>Salvar pedido</h1>
+                    <p>Vincule o cliente e o médico para registrar a fórmula</p>
+                </header>
+
+                <!-- FORMULÁRIO DE VÍNCULO DE PEDIDO -->
+                <div class="card form-card margin-bottom">
+                    <form id="form-pedido" onsubmit="salvarPedidoFinal(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ped-cpf-cliente">CPF do cliente *</label>
+                                <input type="text" id="ped-cpf-cliente" class="form-control" placeholder="000.000.000-00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ped-crm-medico">CRM do médico *</label>
+                                <input type="text" id="ped-crm-medico" class="form-control" placeholder="000000" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ped-data">Data de pedido *</label>
+                                <input type="date" id="ped-data" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="order-summary-box">
+                            <span>Valor do pedido:</span>
+                            <strong id="ped-valor-total">R$ 0,00</strong>
+                        </div>
+
+                        <small class="required-note">* Campos obrigatórios</small>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fa-solid fa-floppy-disk"></i> Confirmar e Salvar Pedido
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- LISTAGEM E CONSULTA DE PEDIDOS -->
+                <h2>Pedidos Gravados</h2>
+                <div class="card table-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th># ID</th>
+                                <th>Data</th>
+                                <th>Cliente (CPF)</th>
+                                <th>Médico (CRM)</th>
+                                <th>Valor Total</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-pedidos-body">
+                            <!-- Preenchido via Javascript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL PARA VISUALIZAR DETALHES DO PEDIDO -->
+    <div id="modal-detalhes" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal" onclick="fecharModal()">&times;</span>
+            <h2>Detalhes do Pedido <span id="modal-pedido-id"></span></h2>
+            <hr>
+            <div id="modal-body-content">
+                <!-- Inserido dinamicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Script principal de lógica de negócios JS -->
+    <script src="app.js"></script>
+</body>
+</html>
