@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!--
+  FÓRMULA FARMÁCIA - página única.
+  Esta página só tem a "moldura" (menu lateral/inferior, título e avisos).
+  O conteúdo de cada tela é desenhado pelo arquivo app.js dentro de <section id="tela">.
+  Arquivos: estilo.css (visual) | calculo.js (regras de preço) | app.js (telas e cadastros)
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fórmula Farmácia</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <!-- Menu: fica na lateral no computador e vira barra inferior no celular -->
+  <aside class="menu">
+    <div class="marca"><span class="logo">+</span><div><b>Fórmula</b><small>Farmácia</small></div></div>
+    <nav id="nav" aria-label="Menu principal"></nav>
+  </aside>
+
+  <main>
+    <header>
+      <div><h1 id="titulo"></h1><p id="sub"></p></div>
+      <span class="online">Dados salvos neste aparelho</span>
+    </header>
+    <section id="tela"></section>
+  </main>
+
+  <!-- Janela de confirmação (usada ao excluir pedidos) -->
+  <dialog id="dlg">
+    <p id="dlgMsg"></p>
+    <form method="dialog">
+      <button value="cancel" class="botao claro">Cancelar</button>
+      <button value="ok" class="botao perigo">Excluir</button>
+    </form>
+  </dialog>
+
+  <div id="aviso" role="status" aria-live="polite"></div>
+
+  <script src="calculo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
